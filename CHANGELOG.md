@@ -6,6 +6,17 @@ loosely follows [Keep a Changelog](https://keepachangelog.com/); dates are
 
 ## [Unreleased]
 
+### Added: `custom_extensions` and relationship `ai_context` are served (ADR 0018 §7 amendment)
+
+`sync` kept every Ossie `custom_extensions[]` block and then `/context`
+dropped it, so an owner or approval status authored there was unreadable; a
+relationship's `ai_context` was dropped too. Both now ride the document:
+extensions on every model, dataset, field, relationship and metric that
+declares one and on its `?terms=` hits, `ai_context` on every relationship.
+`data` stays an opaque string, never parsed. Additive; `datamk_context`
+stays 4 and `interface_digest` doesn't move. **An extension you already
+author becomes readable at `/context`** — check it holds nothing private.
+
 ### Fixed: a dev environment's unchanged models bind to prod's views (ADR 0016 §3)
 
 v0.0.34 named every model's object with the dev suffix, but a default

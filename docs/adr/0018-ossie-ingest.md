@@ -288,3 +288,24 @@ MCP is unaffected structurally: `describe_export` already narrows to one
 route (never carries the whole-cell `exports[]` to begin with), and the new
 `datamk://<mount>/context/index` resource (ADR 0012 §4 amendment) is the
 whole-cell projection's own door.
+
+## Amendment (2026-12-30): `custom_extensions[]` and a relationship's `ai_context` are served
+
+§2 says `custom_extensions[].data` is "always passed through byte-for-byte".
+It was, into `.cell/semantic_model.json`; §7's document then dropped it at
+every level, so an author who recorded an owner or an approval status there
+had no door to read it from. A relationship's `ai_context` was dropped the
+same way, and that is where an author writes which rows don't join.
+
+Both are now on the document, additively (`datamk_context` stays 4):
+
+- `custom_extensions[]` (`{vendor_name, data}`, omitted when empty) on every
+  model, dataset, field, relationship and metric, at `/context/<route>` and
+  `?model=`; and on each `semantic_matches[]` hit, carrying the matched
+  object's own (a synonym's hit, those of what it names).
+- `ai_context` on every relationship.
+
+Nothing here changes "Refused": datamake still parses no `data` for any
+vendor and gives no key in it a meaning. The whole-cell `semantic_models[]`
+index stays counts-only. Neither field enters `interface_digest` — like
+prose, an edit doesn't move an agent's cache.

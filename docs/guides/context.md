@@ -83,8 +83,8 @@ Flat document. A record with `from` is a **claim** (origin per field:
 | `definitions[]`, `missing_terms` | Glossary (always present) and unmatched `terms=` tokens. |
 | `semantic_models[]` | Apache Ossie index (always present, `[]` without a bound `semantic_model:`): `name`, `description`, `file`, `datasets`, `bound`, `metrics` counts. |
 | `semantic` | Ossie provenance, a measurement outside every digest: `synced_at`, `content_sha256`, `resolved`, `files`; `checked_at` once `datamk verify` has run. Present iff `semantic_model:` is declared and fresh. |
-| `semantic_model` | One semantic model in full, `?model=`/`--model` only: `name`, `description`, `ai_context`, `file`, `datasets[]` (unbound ones carry `routes: []`), `relationships[]`, `metrics[]`. |
-| `semantic_matches[]` | `?terms=`/`--terms` hits against an Ossie dataset, field, metric, or synonym: `token`, `kind`, `model`, `dataset`, `field`, `description`. Every hit returned — a token colliding across two models lists both. |
+| `semantic_model` | One semantic model in full, `?model=`/`--model` only: `name`, `description`, `ai_context`, `custom_extensions`, `file`, `datasets[]` (unbound ones carry `routes: []`), `relationships[]`, `metrics[]`. |
+| `semantic_matches[]` | `?terms=`/`--terms` hits against an Ossie dataset, field, metric, or synonym: `token`, `kind`, `model`, `dataset`, `field`, `description`, `custom_extensions` (the matched object's own, as authored). Every hit returned — a token colliding across two models lists both. |
 | `exports[].semantic[]` | Every Ossie dataset bound to this route: fields (with `verified`/`reason` once checked), `primary_key`/`primary_key_check`, relationships touching it, metrics fully checkable from this route alone plus `metric_refs` pointers to the rest. Absent under the index projection. |
 | `exports[].semantic_datasets[]` | Index projection only: `model/dataset` names bound to this route, in place of `semantic[]`'s full bodies. Empty (omitted) on the full document. |
 | `data` | `served_here`, `channels`. |
