@@ -202,7 +202,10 @@ half:
 - A metric is never evaluated and a relationship never joined by datamake,
   anywhere, under any flag. There is no `/metrics/<name>` route.
 - `custom_extensions[].data` is opaque to datamake for every vendor — never
-  parsed, always passed through byte for byte, uninterpreted. Nothing
+  parsed, always passed through byte for byte, uninterpreted. It is served,
+  as authored, on the model, dataset, field, relationship, or metric that
+  declares it, and on that object's `semantic_matches[]` hits — so put
+  nothing there a reader of `/context` shouldn't see. Nothing
   datamake-specific lives inside an Ossie document (see "Refused" in
   [ADR 0018](../adr/0018-ossie-ingest.md)): no datamake-defined `ai_context`
   key, no `vendor_name: DATAMAKE` payload. `vendor_name` is a closed enum

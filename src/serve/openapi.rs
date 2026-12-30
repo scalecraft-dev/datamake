@@ -377,6 +377,7 @@ fn context_schema() -> Value {
                     "name": { "type": "string" },
                     "description": { "type": "string" },
                     "ai_context": {},
+                    "custom_extensions": semantic_extensions_schema(),
                     "file": { "type": "string" },
                     "datasets": { "type": "array", "items": semantic_dataset_schema() },
                     "relationships": { "type": "array", "items": semantic_relationship_schema() },
@@ -395,7 +396,8 @@ fn context_schema() -> Value {
                         "model": { "type": "string" },
                         "dataset": { "type": "string" },
                         "field": { "type": "string" },
-                        "description": { "type": "string" }
+                        "description": { "type": "string" },
+                        "custom_extensions": semantic_extensions_schema()
                     }}},
             "build": {
                 "type": "object",
@@ -615,6 +617,7 @@ fn semantic_dataset_schema() -> Value {
             "source": { "type": "string" },
             "description": { "type": "string" },
             "ai_context": {},
+            "custom_extensions": semantic_extensions_schema(),
             "from": from_schema("description, ai_context, fields"),
             "primary_key": { "type": "array", "items": { "type": "string" } },
             "primary_key_check": { "type": "string",
@@ -634,6 +637,7 @@ fn semantic_dataset_schema() -> Value {
                     "is_time": { "type": "boolean" },
                     "description": { "type": "string" },
                     "ai_context": {},
+                    "custom_extensions": semantic_extensions_schema(),
                     "verified": { "type": "boolean",
                         "description": "From a fresh check; absent when none stands." },
                     "reason": { "type": "string", "enum": ["dialect", "function", "error"] }
@@ -659,8 +663,25 @@ fn semantic_relationship_schema() -> Value {
             "to_columns": { "type": "array", "items": { "type": "string" } },
             "from_route": { "type": "string" },
             "to_route": { "type": "string" },
+            "ai_context": {},
+            "custom_extensions": semantic_extensions_schema(),
             "status": { "type": "string", "enum": ["verified", "unbound", "error"] }
         }
+    })
+}
+
+/// Ossie's `custom_extensions[]`, on every semantic object that declares one.
+fn semantic_extensions_schema() -> Value {
+    json!({
+        "type": "array",
+        "description": "As authored in the Ossie document; absent when none. `data` is a \
+                        string (usually JSON) datamk never parses.",
+        "items": { "type": "object",
+            "required": ["vendor_name", "data"],
+            "properties": {
+                "vendor_name": { "type": "string" },
+                "data": { "type": "string" }
+            }}
     })
 }
 
@@ -675,6 +696,7 @@ fn semantic_metric_schema() -> Value {
             "datatype": { "type": "string" },
             "description": { "type": "string" },
             "ai_context": {},
+            "custom_extensions": semantic_extensions_schema(),
             "status": { "type": "string",
                 "enum": ["verified", "unverified:dialect", "unverified:unbound",
                     "unverified:ambiguous", "unverified:function", "error"] }
@@ -1122,6 +1144,7 @@ mod tests {
             dataset: Some("flight_spend".to_string()),
             field: None,
             description: None,
+            custom_extensions: vec![],
         }];
         let doc = generate_with_all(
             "orders",

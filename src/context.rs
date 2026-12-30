@@ -870,6 +870,10 @@ pub struct FieldDoc {
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ai_context: Option<crate::ossie::AiContext>,
+    /// `custom_extensions[]` exactly as authored (ADR 0018 §7 amendment
+    /// 2026-12-30): `data` stays the opaque string it is, never parsed.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub custom_extensions: Vec<crate::ossie::CustomExtension>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub verified: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -891,6 +895,12 @@ pub struct RelationshipDoc {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub to_route: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub ai_context: Option<crate::ossie::AiContext>,
+    /// `custom_extensions[]` exactly as authored (ADR 0018 §7 amendment
+    /// 2026-12-30): `data` stays the opaque string it is, never parsed.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub custom_extensions: Vec<crate::ossie::CustomExtension>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
 }
 
@@ -908,6 +918,10 @@ pub struct MetricDoc {
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ai_context: Option<crate::ossie::AiContext>,
+    /// `custom_extensions[]` exactly as authored (ADR 0018 §7 amendment
+    /// 2026-12-30): `data` stays the opaque string it is, never parsed.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub custom_extensions: Vec<crate::ossie::CustomExtension>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
 }
@@ -939,6 +953,10 @@ pub struct DatasetDoc {
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ai_context: Option<crate::ossie::AiContext>,
+    /// `custom_extensions[]` exactly as authored (ADR 0018 §7 amendment
+    /// 2026-12-30): `data` stays the opaque string it is, never parsed.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub custom_extensions: Vec<crate::ossie::CustomExtension>,
     #[serde(skip_serializing_if = "IndexMap::is_empty")]
     pub from: FromMap,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -970,6 +988,10 @@ pub struct SemanticModelDoc {
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ai_context: Option<crate::ossie::AiContext>,
+    /// `custom_extensions[]` exactly as authored (ADR 0018 §7 amendment
+    /// 2026-12-30): `data` stays the opaque string it is, never parsed.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub custom_extensions: Vec<crate::ossie::CustomExtension>,
     pub file: String,
     pub datasets: Vec<DatasetDoc>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -994,6 +1016,11 @@ pub struct SemanticMatch {
     pub field: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    /// The matched model's, dataset's, field's or metric's own
+    /// `custom_extensions[]`, as authored; a synonym hit carries those of
+    /// what it names.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub custom_extensions: Vec<crate::ossie::CustomExtension>,
 }
 
 /// One addressable Ossie token, indexed once (ADR 0018 §7) so `?terms=`
@@ -1008,6 +1035,7 @@ pub struct SemanticLookupEntry {
     pub dataset: Option<String>,
     pub field: Option<String>,
     pub description: Option<String>,
+    pub custom_extensions: Vec<crate::ossie::CustomExtension>,
 }
 
 /// The interface as a whole — every claim, no measurements: what the digest
@@ -1316,6 +1344,7 @@ fn dataset_doc(
         source: ds.source.clone(),
         description: ds.description.clone(),
         ai_context: ds.ai_context.clone(),
+        custom_extensions: ds.custom_extensions.clone(),
         from,
         primary_key: ds.primary_key.clone(),
         primary_key_check: None,
@@ -1342,6 +1371,7 @@ fn field_doc(f: &crate::ossie::Field) -> FieldDoc {
         is_time: f.dimension.as_ref().and_then(|d| d.is_time),
         description: f.description.clone(),
         ai_context: f.ai_context.clone(),
+        custom_extensions: f.custom_extensions.clone(),
         verified: None,
         reason: None,
     }
@@ -1360,6 +1390,8 @@ fn relationship_doc(
         to_columns: r.to_columns.clone(),
         from_route: index.route_for(model_name, &r.from).first().cloned(),
         to_route: index.route_for(model_name, &r.to).first().cloned(),
+        ai_context: r.ai_context.clone(),
+        custom_extensions: r.custom_extensions.clone(),
         status: None,
     }
 }
@@ -1371,6 +1403,7 @@ fn metric_doc(m: &crate::ossie::Metric) -> MetricDoc {
         datatype: m.datatype.map(|dt| format!("{dt:?}")),
         description: m.description.clone(),
         ai_context: m.ai_context.clone(),
+        custom_extensions: m.custom_extensions.clone(),
         status: None,
     }
 }
@@ -1579,6 +1612,7 @@ fn semantic_lookup_entries(index: &crate::ossie::bind::SemanticIndex) -> Vec<Sem
                 dataset: None,
                 field: None,
                 description: model.description.clone(),
+                custom_extensions: model.custom_extensions.clone(),
             });
         }
         for syn in synonyms_of(&model.ai_context)
@@ -1592,6 +1626,7 @@ fn semantic_lookup_entries(index: &crate::ossie::bind::SemanticIndex) -> Vec<Sem
                 dataset: None,
                 field: None,
                 description: model.description.clone(),
+                custom_extensions: model.custom_extensions.clone(),
             });
         }
         for ds in &model.datasets {
@@ -1605,6 +1640,7 @@ fn semantic_lookup_entries(index: &crate::ossie::bind::SemanticIndex) -> Vec<Sem
                 dataset: Some(ds.name.clone()),
                 field: None,
                 description: ds.description.clone(),
+                custom_extensions: ds.custom_extensions.clone(),
             });
             for syn in synonyms_of(&ds.ai_context)
                 .iter()
@@ -1617,6 +1653,7 @@ fn semantic_lookup_entries(index: &crate::ossie::bind::SemanticIndex) -> Vec<Sem
                     dataset: Some(ds.name.clone()),
                     field: None,
                     description: ds.description.clone(),
+                    custom_extensions: ds.custom_extensions.clone(),
                 });
             }
             for f in &ds.fields {
@@ -1628,6 +1665,7 @@ fn semantic_lookup_entries(index: &crate::ossie::bind::SemanticIndex) -> Vec<Sem
                         dataset: Some(ds.name.clone()),
                         field: Some(f.name.clone()),
                         description: f.description.clone(),
+                        custom_extensions: f.custom_extensions.clone(),
                     });
                 }
                 for syn in synonyms_of(&f.ai_context)
@@ -1641,6 +1679,7 @@ fn semantic_lookup_entries(index: &crate::ossie::bind::SemanticIndex) -> Vec<Sem
                         dataset: Some(ds.name.clone()),
                         field: Some(f.name.clone()),
                         description: f.description.clone(),
+                        custom_extensions: f.custom_extensions.clone(),
                     });
                 }
             }
@@ -1654,6 +1693,7 @@ fn semantic_lookup_entries(index: &crate::ossie::bind::SemanticIndex) -> Vec<Sem
                     dataset: None,
                     field: None,
                     description: m.description.clone(),
+                    custom_extensions: m.custom_extensions.clone(),
                 });
             }
             for syn in synonyms_of(&m.ai_context)
@@ -1667,6 +1707,7 @@ fn semantic_lookup_entries(index: &crate::ossie::bind::SemanticIndex) -> Vec<Sem
                     dataset: None,
                     field: None,
                     description: m.description.clone(),
+                    custom_extensions: m.custom_extensions.clone(),
                 });
             }
         }
@@ -1695,6 +1736,7 @@ pub fn resolve_semantic_matches(
                     dataset: entry.dataset.clone(),
                     field: entry.field.clone(),
                     description: entry.description.clone(),
+                    custom_extensions: entry.custom_extensions.clone(),
                 });
             }
         }
@@ -1801,6 +1843,7 @@ pub fn semantic_model_doc(
         name: model.name.clone(),
         description: model.description.clone(),
         ai_context: model.ai_context.clone(),
+        custom_extensions: model.custom_extensions.clone(),
         file: index
             .model_files()
             .get(&model.name)
@@ -5534,6 +5577,13 @@ interface:
         def: &CellDef,
         edit: impl FnOnce(&mut Vec<crate::ossie::Dataset>),
     ) -> crate::ossie::bind::SemanticIndex {
+        index_with_invoice_model(def, |model| edit(&mut model.datasets))
+    }
+
+    fn index_with_invoice_model(
+        def: &CellDef,
+        edit: impl FnOnce(&mut crate::ossie::SemanticModel),
+    ) -> crate::ossie::bind::SemanticIndex {
         let routes = discoverable_routes(def).unwrap();
         let mut model = sample_semantic_index(def)
             .models()
@@ -5541,7 +5591,7 @@ interface:
             .find(|m| m.name == "invoice")
             .unwrap()
             .clone();
-        edit(&mut model.datasets);
+        edit(&mut model);
         let record = crate::ossie::record::SemanticModelRecord {
             datamk_version: "0.0.0".to_string(),
             cell_yaml_digest: "d".to_string(),
@@ -5566,6 +5616,78 @@ interface:
             record,
             &routes.iter().map(|(_, e)| e.clone()).collect::<Vec<_>>(),
         )
+    }
+
+    /// ADR 0018 §7 amendment 2026-12-30: every Ossie object's
+    /// `custom_extensions[]`, and a relationship's `ai_context`, reach every
+    /// door that serves the object — `data` byte for byte, valid JSON or
+    /// not — and stay absent, not `[]`, on an object that declares none.
+    #[test]
+    fn custom_extensions_and_relationship_ai_context_reach_every_door_verbatim() {
+        let def = sample_def();
+        let ext = |data: &str| {
+            vec![crate::ossie::CustomExtension {
+                vendor_name: "COMMON".to_string(),
+                data: data.to_string(),
+            }]
+        };
+        let index = index_with_invoice_model(&def, |m| {
+            m.custom_extensions = ext("on model");
+            m.datasets[0].custom_extensions = ext("on dataset");
+            m.datasets[0].fields[1].custom_extensions = ext("{\"owner\":  \"on field\"}");
+            m.relationships[0].custom_extensions = ext("on relationship");
+            m.relationships[0].ai_context = Some(crate::ossie::AiContext::Prose(
+                "Half the rows have no advertiser.".to_string(),
+            ));
+            m.metrics[0].custom_extensions = ext("on metric");
+        });
+        let data = |v: &serde_json::Value| v["custom_extensions"][0]["data"].clone();
+        let check_dataset = |ds: &serde_json::Value| {
+            assert_eq!(data(ds), "on dataset");
+            assert_eq!(data(&ds["fields"][1]), "{\"owner\":  \"on field\"}");
+            assert!(ds["fields"][0].get("custom_extensions").is_none(), "{ds}");
+            assert_eq!(data(&ds["relationships"][0]), "on relationship");
+            assert_eq!(
+                ds["relationships"][0]["ai_context"],
+                "Half the rows have no advertiser."
+            );
+            assert_eq!(data(&ds["metrics"][0]), "on metric");
+        };
+
+        // `?model=`
+        let model =
+            serde_json::to_value(semantic_model_doc(&index.models()[0], &index, None)).unwrap();
+        assert_eq!(data(&model), "on model");
+        assert_eq!(data(&model["relationships"][0]), "on relationship");
+        assert_eq!(data(&model["metrics"][0]), "on metric");
+        check_dataset(&model["datasets"][0]);
+        assert!(model["datasets"][1].get("custom_extensions").is_none());
+
+        // `/context/<route>`
+        let route = serde_json::to_value(route_semantic_docs(&index, "orders_daily@2")).unwrap();
+        check_dataset(&route[0]);
+
+        // `?terms=`: each kind of hit, and a synonym carries its field's.
+        let lookup = semantic_lookup_entries(&index);
+        for (token, want) in [
+            ("invoice", "on model"),
+            ("orders_daily", "on dataset"),
+            ("revenue_field", "{\"owner\":  \"on field\"}"),
+            ("rev", "{\"owner\":  \"on field\"}"),
+            ("total_revenue", "on metric"),
+        ] {
+            let hits =
+                serde_json::to_value(resolve_semantic_matches(&[token.to_string()], &lookup))
+                    .unwrap();
+            assert_eq!(hits.as_array().unwrap().len(), 1, "{token}: {hits}");
+            assert_eq!(data(&hits[0]), want, "{token}");
+        }
+        let hits = serde_json::to_value(resolve_semantic_matches(
+            &["advertisers".to_string()],
+            &lookup,
+        ))
+        .unwrap();
+        assert!(hits[0].get("custom_extensions").is_none(), "{hits}");
     }
 
     #[test]
@@ -5614,6 +5736,34 @@ interface:
             digest_of(&base),
             digest_of(&with_desc),
             "a description edit must not move the digest"
+        );
+
+        // Nor must a `custom_extensions` edit: carried, never a lookup key.
+        let mut def_ext = def.clone();
+        def_ext.semantic = Some(index_with_invoice_edit(&def, |datasets| {
+            datasets[0].custom_extensions = vec![crate::ossie::CustomExtension {
+                vendor_name: "COMMON".to_string(),
+                data: "{}".to_string(),
+            }];
+        }));
+        let with_ext = build(
+            &def_ext,
+            &routes,
+            None,
+            None,
+            None,
+            Vec::new(),
+            IndexMap::new(),
+            IndexMap::new(),
+            true,
+            false,
+            false,
+            None,
+        );
+        assert_eq!(
+            digest_of(&base),
+            digest_of(&with_ext),
+            "a custom_extensions edit must not move the digest"
         );
 
         // A new dataset name (a lookup key) must move the digest.
